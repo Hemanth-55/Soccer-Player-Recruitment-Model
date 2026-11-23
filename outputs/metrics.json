@@ -1,0 +1,166 @@
+{
+  "n_players": 941,
+  "n_train": 752,
+  "n_test": 189,
+  "min_minutes": 900,
+  "target": "goals + assists per 90, next season",
+  "features": {
+    "rich": 39,
+    "portable": 18
+  },
+  "models": {
+    "Last season's G+A per 90": {
+      "kind": "baseline",
+      "test": {
+        "MAE": 0.12131050622804795,
+        "RMSE": 0.17333700582776565,
+        "R2": 0.47479134883459195,
+        "Spearman": 0.7333895528156483,
+        "Top10pct_hit_rate": 0.5555555555555556
+      }
+    },
+    "Last season's xG + xAG per 90": {
+      "kind": "baseline",
+      "test": {
+        "MAE": 0.09978731256736605,
+        "RMSE": 0.13354403586470012,
+        "R2": 0.6882558702613258,
+        "Spearman": 0.8043392182397875,
+        "Top10pct_hit_rate": 0.6666666666666666
+      }
+    },
+    "Ridge regression (rich)": {
+      "kind": "rich",
+      "cv_MAE": 0.09700958960135737,
+      "test": {
+        "MAE": 0.09710711475060113,
+        "RMSE": 0.13124410733103536,
+        "R2": 0.6989012746994163,
+        "Spearman": 0.8193650229267353,
+        "Top10pct_hit_rate": 0.6111111111111112
+      }
+    },
+    "Random forest (rich)": {
+      "kind": "rich",
+      "cv_MAE": 0.09802382309844168,
+      "test": {
+        "MAE": 0.10048627095538278,
+        "RMSE": 0.14191295075967136,
+        "R2": 0.647958914928513,
+        "Spearman": 0.8044352184117106,
+        "Top10pct_hit_rate": 0.6111111111111112
+      }
+    },
+    "Gradient boosting (rich)": {
+      "kind": "rich",
+      "cv_MAE": 0.09804540998465532,
+      "test": {
+        "MAE": 0.10928587456459987,
+        "RMSE": 0.1514352617719951,
+        "R2": 0.5991302220486472,
+        "Spearman": 0.7912369725532273,
+        "Top10pct_hit_rate": 0.4444444444444444
+      }
+    },
+    "Ridge + forest blend (rich)": {
+      "kind": "rich",
+      "cv_MAE": 0.09651529327989411,
+      "test": {
+        "MAE": 0.09778902123054045,
+        "RMSE": 0.134872339433559,
+        "R2": 0.6820234656945969,
+        "Spearman": 0.8189881333628886,
+        "Top10pct_hit_rate": 0.6111111111111112
+      }
+    },
+    "Ridge regression (portable)": {
+      "kind": "portable",
+      "cv_MAE": 0.09985428669585501,
+      "test": {
+        "MAE": 0.10052646096623483,
+        "RMSE": 0.13681333632497117,
+        "R2": 0.6728053772316382,
+        "Spearman": 0.803011215861516,
+        "Top10pct_hit_rate": 0.6111111111111112
+      }
+    },
+    "Random forest (portable)": {
+      "kind": "portable",
+      "cv_MAE": 0.10009379725402885,
+      "test": {
+        "MAE": 0.10059488916593003,
+        "RMSE": 0.1460037982616249,
+        "R2": 0.6273701872005355,
+        "Spearman": 0.7980689847884308,
+        "Top10pct_hit_rate": 0.6111111111111112
+      }
+    },
+    "Gradient boosting (portable)": {
+      "kind": "portable",
+      "cv_MAE": 0.10209865374774642,
+      "test": {
+        "MAE": 0.11026589105289805,
+        "RMSE": 0.15584410184016825,
+        "R2": 0.5754488407804197,
+        "Spearman": 0.7661453720620321,
+        "Top10pct_hit_rate": 0.4444444444444444
+      }
+    },
+    "Ridge + forest blend (portable)": {
+      "kind": "portable",
+      "cv_MAE": 0.09843467213869253,
+      "test": {
+        "MAE": 0.09866654396917578,
+        "RMSE": 0.13957639699913232,
+        "R2": 0.6594559811527801,
+        "Spearman": 0.808248558574217,
+        "Top10pct_hit_rate": 0.6111111111111112
+      }
+    }
+  },
+  "best_rich": "Ridge + forest blend",
+  "best_portable": "Ridge + forest blend",
+  "importance_rich": [
+    {
+      "feature": "Sh_p90",
+      "mae_increase": 0.007049228898647341
+    },
+    {
+      "feature": "SoT_p90",
+      "mae_increase": 0.005340962792422251
+    },
+    {
+      "feature": "xG_p90",
+      "mae_increase": 0.004589821699102282
+    },
+    {
+      "feature": "Att Pen_p90",
+      "mae_increase": 0.003448067653866358
+    },
+    {
+      "feature": "npxG_p90",
+      "mae_increase": 0.003092130057682312
+    },
+    {
+      "feature": "Gls_p90",
+      "mae_increase": 0.001961747694686611
+    },
+    {
+      "feature": "Crs_p90",
+      "mae_increase": 0.0017116731066946177
+    },
+    {
+      "feature": "G+A_p90",
+      "mae_increase": 0.0016817018922427114
+    },
+    {
+      "feature": "xA_p90",
+      "mae_increase": 0.0014079415826458662
+    },
+    {
+      "feature": "pos",
+      "mae_increase": 0.0008244301544943054
+    }
+  ],
+  "forecast_rows": 1484
+}
