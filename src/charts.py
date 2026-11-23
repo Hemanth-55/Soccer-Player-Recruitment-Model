@@ -101,6 +101,12 @@ def watchlist(fc):
     finish(fig, FIG / "u24_watchlist.png")
 
 
+def shortlist(fc, n=25):
+    """Top forecasts per position plus the top under-24s, for the website's scout view."""
+    parts = [fc[fc["pos"] == p].head(n) for p in ("FW", "MF", "DF")] + [fc[fc["Age"] <= 23].head(n)]
+    return pd.concat(parts).drop_duplicates(["Player", "Squad"]).sort_values("forecast_GA_p90_2026_27", ascending=False)
+
+
 def site_json(t, fc, m):
     f = m["models"]["Ridge + forest blend (rich)"]["test"]; b = m["models"]["Last season's G+A per 90"]["test"]
     data = {
@@ -109,7 +115,7 @@ def site_json(t, fc, m):
                     "features": m["features"]["rich"], "forecast_rows": m["forecast_rows"]},
         "test": [{"p": r.Player, "s": r.next_Squad, "pos": r.pos, "pred": round(r.pred, 3), "act": round(r.target, 3)} for r in t.itertuples()],
         "forecast": [{"p": r.Player, "s": r.Squad, "pos": r.pos, "age": int(r.Age) if r.Age == r.Age else None,
-                      "now": round(r._8, 3), "next": round(r.forecast_GA_p90_2026_27, 3)} for r in fc.head(60).itertuples()],
+                      "now": round(r._8, 3), "next": round(r.forecast_GA_p90_2026_27, 3)} for r in shortlist(fc).itertuples()],
     }
     json.dump(data, open(OUT / "site.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
