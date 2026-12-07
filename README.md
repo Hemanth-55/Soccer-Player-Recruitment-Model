@@ -81,3 +81,8 @@ figures/             charts used above
 ---
 
 <sub>Hemanth Kumar Gopi · <a href="https://hemanthkumargopi.vercel.app">hemanthkumargopi.vercel.app</a> · Data: FBref via Kaggle</sub>
+
+
+## ISOM 835 course submission
+
+[Final course project: total next-season goals + assists](course-project/README.md). This is a separate retrospective experiment from the per-90 model above.
