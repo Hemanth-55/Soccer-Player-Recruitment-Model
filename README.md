@@ -1,88 +1,88 @@
 # Soccer Player Recruitment Model
 
-**Forecasting next-season goal contributions for 941 Big-5 league players.**
-A recruitment tool that estimates how many goals and assists per 90 minutes a player will produce next season, from this season's data.
+**Who should a soccer club scout first?**  
+Predict next-season total goals and assists, then turn the prediction into a practical recruitment shortlist.
 
-| R² | Error vs last season's rate | Ranking accuracy (Spearman) | Players forecast for 2026–27 |
-|:-:|:-:|:-:|:-:|
-| **0.68** | **−19%** | **0.82** | **1,484** |
+Hemanth Kumar Gopi · ISOM 835 · Suffolk University · Solo project
 
-<sub>Held-out test set of 189 players the model never saw during training or model selection.</sub>
+[Open notebook in Colab](https://colab.research.google.com/github/Hemanth-55/Soccer-Player-Recruitment-Model/blob/main/course-project/HemanthKumarGopi_notebook.ipynb) | [Notebook](course-project/HemanthKumarGopi_notebook.ipynb) | [Executive memo (PDF)](course-project/HemanthKumarGopi_memo.pdf) | [Visualizations](course-project/visualizations/)
 
-<img src="figures/predicted_vs_actual.png" alt="Predicted versus actual goals plus assists per 90 for 189 held-out players. R squared 0.68." width="100%">
+## Summary
 
-## Why
+| Study cohort | Test MAE | Error reduction vs last season | 90% interval coverage |
+|---:|---:|---:|---:|
+| 1,638 | 2.434 | 19.9% | 90.2% |
 
-Scouting departments can't watch every player in five leagues. The usual shortcut, "he scored a lot last season", is noisy: a hot finishing streak rarely repeats. This model separates repeatable signal (shot volume, box presence, chance quality) from luck, so a recruitment team can rank targets for the season they're actually signing for.
+The model's top 20 identified 12 players with at least 10 goals and assists, compared with 11 using last-season ranking at the same budget. These figures are from the retrospective project evaluation.
 
-## Approach
+## Objectives
 
-| | |
-|---|---|
-| **Data** | FBref statistics for every Big-5 player, 2024–25 and 2025–26 (Kaggle). Mid-season transfers are merged into one player-season. |
-| **Sample** | Outfield players with at least 900 minutes in both seasons: 941 players. |
-| **Target** | Goals + assists per 90 minutes in the following season. |
-| **Features** | 39 signals from the previous season, all per 90: shots, shots on target, xG, npxG, xA, touches in the box, progressive actions, shot- and goal-creating actions, plus finishing over/under xG, age, minutes share, position and league. |
-| **Validation** | 80/20 train/test split. Models compared with 5-fold cross-validation on the training set only; the test set is used once, at the end. |
-| **Models** | Ridge regression, random forest, gradient boosting, and a ridge + random forest blend (selected by cross-validation). |
+- Predict one player's total league goals and assists one season ahead.
+- Prioritize 20 players for scouting, rather than automatically recommend a signing.
+- Show the uncertainty in each prediction and where the model is less reliable.
 
-## Results
+## Data
 
-<img src="figures/model_comparison.png" alt="Mean absolute error by model. The final blend has 19 percent less error than last season's rate." width="100%">
+Two public Kaggle/FBref light CSV files: [2024–25](https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2024-2025) (version 43) and [2025–26](https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2025-2026) (version 36). The five leagues are the Premier League, La Liga, Bundesliga, Serie A and Ligue 1.
 
-| Model (test set) | MAE | R² | Spearman |
-|---|:-:|:-:|:-:|
-| Last season's G+A per 90 | 0.121 | 0.48 | 0.73 |
-| Last season's xG + xAG per 90 (analyst baseline) | 0.100 | 0.69 | 0.80 |
-| **Ridge + forest blend** | **0.098** | **0.68** | **0.82** |
-| Portable blend (no xG data) | 0.099 | 0.66 | 0.81 |
+I combine multi-club records, match players by name and birth year, and exclude goalkeepers. The model uses age, position, league, minutes, starts, shots and other prior-season statistics including per-90 features. Only 2025–26 goals plus assists is used as the outcome.
 
-- **19% less error** than projecting last season's output forward.
-- **Matches the xG + xAG baseline** analysts rely on, while **ranking players better**, which is what a shortlist needs.
-- The **portable model** uses only stats published every season, with no xG, and still reaches R² 0.66. That's what makes the 2026–27 forecast possible.
+## Model and evaluation
 
-<img src="figures/top_drivers.png" alt="Top drivers: shots per 90, shots on target per 90, expected goals per 90, touches in the box per 90." width="100%">
+- 1,048 fitting and tuning players, 262 calibration players, and 328 held-out test players.
+- Gradient boosting with three hyperparameters tuned inside five-fold cross-validation (10 combinations).
+- Imputation and encoding are fitted in the pipeline. No next-season statistic enters the predictors.
+- MAE measures the typical error in goals plus assists. The shortlist hit rate evaluates the business decision.
 
-**What predicts future output:** shot volume, then shot quality and box presence. Last season's raw goal tally matters far less than it looks.
+| Model | Test MAE (lower is better) |
+|---|---:|
+| Training average | 3.342 |
+| Repeat last season | 3.037 |
+| Linear regression (1,310 fit) | 2.416 |
+| Linear regression (1,048 fit) | 2.454 |
+| Tuned gradient boosting (1,048 fit) | 2.434 |
 
-## 2026–27 forecast
+![Model comparison](course-project/visualizations/model_comparison.svg)
 
-The portable model, refit on all players and applied to 2025–26 data, forecasts every outfield player with 900+ minutes. Full list: [`outputs/forecast_2026_27.csv`](outputs/forecast_2026_27.csv).
+Boosting is slightly better than linear regression on equal fitting rows, but the original linear model with more training rows had a slightly lower error. This is a held-out-player evaluation within one season transition, not independent future-season validation. The earlier test split was reused.
 
-<img src="figures/u24_watchlist.png" alt="Under-24 watchlist for 2026-27." width="100%">
+## Decision and value
 
-Forecasts pull exceptional seasons toward the mean. That's intended: it's the model's way of saying a career-best year is unlikely to repeat in full.
+| Scouting list | Reviews | Actual 10+ G+A | Hit rate | Assumed cost |
+|---|---:|---:|---:|---:|
+| Model top 20 | 20 | 12 | 60% | $5,000 |
+| Last-season top 20 | 20 | 11 | 55% | $5,000 |
+| Last-season top 40 | 40 | 20 | 50% | $10,000 |
 
-## Limitations
+Assume $250 per detailed review. Starting with 20 reviews instead of 40 costs $5,000 less in this example, but identifies eight fewer high-output players. The wider list would cost $625 per additional hit. The club should decide whether those extra opportunities justify the cost. This is a planning assumption, not measured savings or a transfer valuation.
 
-- Two seasons give one season-to-season pair, so the model learns from a single transition.
-- Minutes, injuries and role changes aren't forecast; the target is a rate, not a season total.
-- Team context (a move to a stronger attack, a new manager) isn't modelled.
-- FBref's 2025–26 export has fewer stat groups, which is why the forecast uses the portable model.
+## Trust and limitations
 
-## Run it
+MAPIE 90% intervals covered 296 of 328 test outcomes (90.2%). SHAP explains three individual players. Forwards were the hardest group: MAE 3.52 and coverage 78.4%, compared with midfielders 2.48 and defenders 1.61 MAE.
 
-```bash
-pip install -r requirements.txt
-# add the two CSVs to data/ (see data/README.md)
-python src/pipeline.py   # trains, evaluates, writes outputs/
-python src/charts.py     # writes figures/ and outputs/site.json
+![Prediction intervals](course-project/visualizations/player_intervals.svg)
+
+![Position errors](course-project/visualizations/position_errors.svg)
+
+Players who leave the top five leagues are excluded. The model does not predict future injuries, minutes, role changes, defensive contribution or actual salaries and transfer fees. Future-season validation is needed before club use.
+
+## Tools and how to run
+
+Python · pandas · scikit-learn · RandomizedSearchCV · MAPIE · SHAP · matplotlib
+
+1. Open the [Colab notebook](https://colab.research.google.com/github/Hemanth-55/Soccer-Player-Recruitment-Model/blob/main/course-project/HemanthKumarGopi_notebook.ipynb).
+2. Choose **Runtime → Run all**. It downloads the pinned Kaggle datasets and generates the model comparison, intervals, SHAP waterfalls, slice errors, shortlist and model card.
+3. Save the executed notebook with outputs visible.
+
+The current notebook includes the reported historical results; the full pipeline needs to be rerun with the original data to confirm them. The visualizations are based on the submitted evaluation. The notebook ends with the model card.
+
+## Project files
+
+```
+course-project/
+  HemanthKumarGopi_notebook.ipynb
+  HemanthKumarGopi_memo.pdf
+  visualizations/
 ```
 
-## Repository
-
-```
-src/pipeline.py      data prep, features, model selection, evaluation, forecast
-src/charts.py        presentation charts and website data
-outputs/             metrics.json · test predictions · 2026–27 forecast
-figures/             charts used above
-```
-
----
-
-<sub>Hemanth Kumar Gopi · <a href="https://hemanthkumargopi.vercel.app">hemanthkumargopi.vercel.app</a> · Data: FBref via Kaggle</sub>
-
-
-## ISOM 835 course submission
-
-[Final course project: total next-season goals + assists](course-project/README.md). This is a separate retrospective experiment from the per-90 model above.
+The existing [per-90 forecasting experiment](PER90_EXPERIMENT.md) is a separate exploratory project. Its target, cohort and results are different from this course submission.
