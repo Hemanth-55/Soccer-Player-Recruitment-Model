@@ -1,3 +1,5 @@
+<img src="assets/hemi-header.svg" alt="Soccer Player Recruitment. Who should a club scout first? Next-season goals + assists, ranked. By Hemi, Hemanth Kumar Gopi." width="100%">
+
 # Soccer Player Recruitment Model
 
 **Who should a soccer club scout first?**  
